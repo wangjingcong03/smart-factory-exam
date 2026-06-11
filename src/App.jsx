@@ -2,11 +2,14 @@ import { useState } from 'react';
 
 export default function ExamManagementPage() {
   const [page, setPage] = useState('list');
+  const [activeTab, setActiveTab] = useState('线上考试');
   const examList = [
     {
       id: 1,
       type: '线上考试',
       name: '安全生产条例线上考试',
+      startTime: '2026-05-21 09:00',
+      endTime: '2026-05-21 11:00',
       workshop: '炼钢一车间',
       total: 100,
       status: '进行中',
@@ -17,6 +20,8 @@ export default function ExamManagementPage() {
       id: 2,
       type: '实操考试',
       name: '叉车实操考试',
+      startTime: '2026-05-19 08:30',
+      endTime: '2026-05-19 10:30',
       workshop: '炼铁车间',
       total: 100,
       status: '待录入成绩',
@@ -27,6 +32,8 @@ export default function ExamManagementPage() {
       id: 3,
       type: '口试考试',
       name: '岗位安全口试',
+      startTime: '2026-05-16 10:00',
+      endTime: '2026-05-16 11:00',
       workshop: '焦化车间',
       total: 100,
       status: '已完成',
@@ -37,6 +44,8 @@ export default function ExamManagementPage() {
       id: 4,
       type: '实操考试',
       name: '起重机操作实操考试',
+      startTime: '2026-05-12 07:30',
+      endTime: '2026-05-12 09:30',
       workshop: '动力车间',
       total: 100,
       status: '待录入成绩',
@@ -47,6 +56,8 @@ export default function ExamManagementPage() {
       id: 5,
       type: '线上考试',
       name: '消防安全知识考试',
+      startTime: '2026-05-08 13:00',
+      endTime: '2026-05-08 15:00',
       workshop: '烧结车间',
       total: 100,
       status: '已结束',
@@ -140,6 +151,7 @@ export default function ExamManagementPage() {
       result: '',
     },
   ];
+  const filteredExamList = examList.filter((item) => item.type === activeTab);
 
   if (page === 'createExam') {
     return (
@@ -230,7 +242,7 @@ export default function ExamManagementPage() {
                     type="button"
                     className="px-6 py-2 rounded-xl bg-[#2563eb] text-white hover:bg-[#1d4ed8] transition"
                   >
-                    发布考试
+                    提交成绩
                   </button>
                 </div>
               </div>
@@ -451,30 +463,19 @@ export default function ExamManagementPage() {
                     当前组织：炼钢一车间
                   </div>
                 </div>
-
-                <div className="flex gap-3">
-                  
-
-                  <button
-                    type="button"
-                    onClick={() => setPage('createExam')}
-                    className="px-5 py-2 rounded-xl bg-[#2563eb] text-white shadow-sm hover:bg-[#1d4ed8] transition"
-                  >
-                    + 创建考试
-                  </button>
-                </div>
               </div>
 
-              <div className="flex flex-wrap gap-3 items-center">
+              <div className="flex flex-wrap gap-3 items-center w-full">
                 <div className="flex bg-[#f3f6fb] rounded-xl p-1">
-                  {['全部', '线上考试', '实操考试', '口试考试'].map(
+                  {['线上考试', '实操考试', '口试考试'].map(
                     (tab, idx) => {
-                      const active = tab === '全部';
+                      const active = tab === activeTab;
 
                       return (
                         <button
                           key={idx}
                           type="button"
+                          onClick={() => setActiveTab(tab)}
                           className={`px-4 py-2 rounded-lg text-sm transition ${
                             active
                               ? 'bg-[#2563eb] text-white shadow-sm'
@@ -516,12 +517,20 @@ export default function ExamManagementPage() {
                 >
                   重置
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPage('createExam')}
+                  className="ml-auto h-11 px-5 rounded-xl bg-[#2563eb] text-white shadow-sm hover:bg-[#1d4ed8] transition"
+                >
+                  + 创建考试
+                </button>
               </div>
             </div>
 
             {/* 表格 */}
             <div className="overflow-auto flex-1">
-              <table className="w-full min-w-[1400px] text-sm">
+              <table className="w-full text-sm">
                 <thead className="bg-[#f8fafc] sticky top-0 z-10">
                   <tr className="text-left text-[#374151] border-b border-[#e5e7eb]">
                     <th className="px-4 py-4">
@@ -531,9 +540,9 @@ export default function ExamManagementPage() {
                     <th className="px-4 py-4">序号</th>
                     <th className="px-4 py-4">考试类型</th>
                     <th className="px-4 py-4">考试名称</th>
+                    <th className="px-4 py-4">开始时间</th>
+                    <th className="px-4 py-4">结束时间</th>
                     <th className="px-4 py-4">所属车间</th>
-                    <th className="px-4 py-4">考试总分</th>
-                    <th className="px-4 py-4">考试状态</th>
                     <th className="px-4 py-4">创建人</th>
                     <th className="px-4 py-4">创建时间</th>
                     <th className="px-4 py-4">操作</th>
@@ -541,7 +550,7 @@ export default function ExamManagementPage() {
                 </thead>
 
                 <tbody>
-                  {examList.map((item, index) => {
+                  {filteredExamList.map((item, index) => {
                     const showScoreActions = item.type === '线上考试';
 
                     return (
@@ -569,18 +578,16 @@ export default function ExamManagementPage() {
                           {item.name}
                         </td>
 
-                        <td className="px-4 py-5 text-gray-600">
-                          {item.workshop}
+                        <td className="px-4 py-5 text-gray-500 whitespace-nowrap">
+                          {item.startTime}
                         </td>
 
-                        <td className="px-4 py-5">{item.total}</td>
+                        <td className="px-4 py-5 text-gray-500 whitespace-nowrap">
+                          {item.endTime}
+                        </td>
 
-                        <td className="px-4 py-5">
-                          <span
-                            className={`px-3 py-1 rounded-full text-xs font-medium ${statusColor[item.status]}`}
-                          >
-                            {item.status}
-                          </span>
+                        <td className="px-4 py-5 text-gray-600">
+                          {item.workshop}
                         </td>
 
                         <td className="px-4 py-5 text-gray-600">
@@ -593,12 +600,14 @@ export default function ExamManagementPage() {
 
                         <td className="px-4 py-5">
                           <div className="flex items-center gap-4 text-[#2563eb] whitespace-nowrap">
-                            <button
-                              type="button"
-                              className="hover:text-[#1d4ed8]"
-                            >
-                              编辑
-                            </button>
+                            {item.type === '线上考试' && (
+                              <button
+                                type="button"
+                                className="hover:text-[#1d4ed8]"
+                              >
+                                编辑
+                              </button>
+                            )}
 
                             <button
                               type="button"
@@ -607,7 +616,7 @@ export default function ExamManagementPage() {
                               复制
                             </button>
 
-                            {showScoreActions && (
+                            {item.type === '线上考试' && (
                               <button
                                 type="button"
                                 className="hover:text-[#1d4ed8]"
@@ -616,7 +625,7 @@ export default function ExamManagementPage() {
                               </button>
                             )}
 
-                            {showScoreActions && (
+                            {item.type === '线上考试' && (
                               <button
                                 type="button"
                                 className="hover:text-[#1d4ed8]"
