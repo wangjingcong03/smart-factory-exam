@@ -1,8 +1,11 @@
+// test
 import { useState } from 'react';
 
 export default function ExamManagementPage() {
   const [page, setPage] = useState('list');
   const [activeTab, setActiveTab] = useState('线上考试');
+  const [examMode, setExamMode] = useState('create');
+  const [selectedExam, setSelectedExam] = useState(null);
   const examList = [
     {
       id: 1,
@@ -11,6 +14,8 @@ export default function ExamManagementPage() {
       startTime: '2026-05-21 09:00',
       endTime: '2026-05-21 11:00',
       workshop: '炼钢一车间',
+      courseContent: '安全生产条例重点条款学习与考试',
+      teacher: '李娟',
       total: 100,
       status: '进行中',
       creator: '李娟',
@@ -23,6 +28,8 @@ export default function ExamManagementPage() {
       startTime: '2026-05-19 08:30',
       endTime: '2026-05-19 10:30',
       workshop: '炼铁车间',
+      courseContent: '叉车安全检查、起步、行驶、停车实操考核',
+      teacher: '王凯',
       total: 100,
       status: '待录入成绩',
       creator: '王凯',
@@ -35,6 +42,8 @@ export default function ExamManagementPage() {
       startTime: '2026-05-16 10:00',
       endTime: '2026-05-16 11:00',
       workshop: '焦化车间',
+      courseContent: '岗位安全职责、风险辨识和应急处置口试',
+      teacher: '赵敏',
       total: 100,
       status: '已完成',
       creator: '赵敏',
@@ -47,6 +56,8 @@ export default function ExamManagementPage() {
       startTime: '2026-05-12 07:30',
       endTime: '2026-05-12 09:30',
       workshop: '动力车间',
+      courseContent: '起重机吊装前检查、吊运路线和操作规范',
+      teacher: '陈龙',
       total: 100,
       status: '待录入成绩',
       creator: '陈龙',
@@ -59,6 +70,8 @@ export default function ExamManagementPage() {
       startTime: '2026-05-08 13:00',
       endTime: '2026-05-08 15:00',
       workshop: '烧结车间',
+      courseContent: '消防设施使用、初起火灾处置与疏散知识',
+      teacher: '刘洋',
       total: 100,
       status: '已结束',
       creator: '刘洋',
@@ -152,6 +165,17 @@ export default function ExamManagementPage() {
     },
   ];
   const filteredExamList = examList.filter((item) => item.type === activeTab);
+  const openCreateExam = () => {
+    setExamMode('create');
+    setSelectedExam(null);
+    setPage('createExam');
+  };
+  const openViewExam = (exam) => {
+    setExamMode('view');
+    setSelectedExam(exam);
+    setPage('createExam');
+  };
+  const isViewMode = examMode === 'view';
 
   if (page === 'createExam') {
     return (
@@ -222,11 +246,11 @@ export default function ExamManagementPage() {
           </div>
 
           {/* 创建考试页面 */}
-          <div className="flex-1 overflow-auto">
+          <div key={examMode} className="flex-1 overflow-auto">
             <div className="bg-white rounded-2xl shadow-sm border border-[#e5e7eb] overflow-hidden">
               <div className="px-6 py-5 border-b border-[#eef1f5] flex items-center justify-between">
                 <div className="text-[28px] font-bold text-[#111827]">
-                  创建考试
+                  {isViewMode ? '考试详情' : '创建考试'}
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -238,12 +262,14 @@ export default function ExamManagementPage() {
                     返回
                   </button>
 
-                  <button
-                    type="button"
-                    className="px-6 py-2 rounded-xl bg-[#2563eb] text-white hover:bg-[#1d4ed8] transition"
-                  >
-                    提交成绩
-                  </button>
+                  {!isViewMode && (
+                    <button
+                      type="button"
+                      className="px-6 py-2 rounded-xl bg-[#2563eb] text-white hover:bg-[#1d4ed8] transition"
+                    >
+                      提交成绩
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -258,7 +284,13 @@ export default function ExamManagementPage() {
                     <div>
                       <div className="text-sm text-gray-600 mb-2">考试名称</div>
                       <input
-                        className="w-full h-12 px-4 rounded-xl border border-[#dbe1ea] outline-none focus:border-[#2563eb]"
+                        readOnly={isViewMode}
+                        defaultValue={
+                          isViewMode ? selectedExam?.name || '' : ''
+                        }
+                        className={`w-full h-12 px-4 rounded-xl border border-[#dbe1ea] outline-none focus:border-[#2563eb] ${
+                          isViewMode ? 'bg-[#f8fafc] text-gray-700' : ''
+                        }`}
                         placeholder="请输入考试名称"
                       />
                     </div>
@@ -266,9 +298,15 @@ export default function ExamManagementPage() {
                     <div>
                       <div className="text-sm text-gray-600 mb-2">所属车间</div>
                       <input
-                        disabled
-                        value="炼钢一车间 - 炉前工"
-                        className="w-full h-12 px-4 rounded-xl border border-[#dbe1ea] bg-[#f8fafc] text-gray-500"
+                        readOnly={isViewMode}
+                        defaultValue={
+                          isViewMode
+                            ? selectedExam?.workshop || ''
+                            : '炼钢一车间 - 炉前工'
+                        }
+                        className={`w-full h-12 px-4 rounded-xl border border-[#dbe1ea] outline-none focus:border-[#2563eb] ${
+                          isViewMode ? 'bg-[#f8fafc] text-gray-700' : ''
+                        }`}
                       />
                     </div>
 
@@ -276,7 +314,13 @@ export default function ExamManagementPage() {
                       <div className="text-sm text-gray-600 mb-2">课程主要内容</div>
                       <textarea
                         rows={5}
-                        className="w-full px-4 py-3 rounded-xl border border-[#dbe1ea] resize-none outline-none focus:border-[#2563eb]"
+                        readOnly={isViewMode}
+                        defaultValue={
+                          isViewMode ? selectedExam?.courseContent || '' : ''
+                        }
+                        className={`w-full px-4 py-3 rounded-xl border border-[#dbe1ea] resize-none outline-none focus:border-[#2563eb] ${
+                          isViewMode ? 'bg-[#f8fafc] text-gray-700' : ''
+                        }`}
                         placeholder="请输入课程主要内容"
                       />
                     </div>
@@ -284,7 +328,13 @@ export default function ExamManagementPage() {
                     <div>
                       <div className="text-sm text-gray-600 mb-2">开始时间</div>
                       <input
-                        className="w-full h-12 px-4 rounded-xl border border-[#dbe1ea] outline-none focus:border-[#2563eb]"
+                        readOnly={isViewMode}
+                        defaultValue={
+                          isViewMode ? selectedExam?.startTime || '' : ''
+                        }
+                        className={`w-full h-12 px-4 rounded-xl border border-[#dbe1ea] outline-none focus:border-[#2563eb] ${
+                          isViewMode ? 'bg-[#f8fafc] text-gray-700' : ''
+                        }`}
                         placeholder="请选择开始时间"
                       />
                     </div>
@@ -292,7 +342,13 @@ export default function ExamManagementPage() {
                     <div>
                       <div className="text-sm text-gray-600 mb-2">结束时间</div>
                       <input
-                        className="w-full h-12 px-4 rounded-xl border border-[#dbe1ea] outline-none focus:border-[#2563eb]"
+                        readOnly={isViewMode}
+                        defaultValue={
+                          isViewMode ? selectedExam?.endTime || '' : ''
+                        }
+                        className={`w-full h-12 px-4 rounded-xl border border-[#dbe1ea] outline-none focus:border-[#2563eb] ${
+                          isViewMode ? 'bg-[#f8fafc] text-gray-700' : ''
+                        }`}
                         placeholder="请选择结束时间"
                       />
                     </div>
@@ -300,7 +356,13 @@ export default function ExamManagementPage() {
                     <div>
                       <div className="text-sm text-gray-600 mb-2">培训讲师</div>
                       <input
-                        className="w-full h-12 px-4 rounded-xl border border-[#dbe1ea] outline-none focus:border-[#2563eb]"
+                        readOnly={isViewMode}
+                        defaultValue={
+                          isViewMode ? selectedExam?.teacher || '' : ''
+                        }
+                        className={`w-full h-12 px-4 rounded-xl border border-[#dbe1ea] outline-none focus:border-[#2563eb] ${
+                          isViewMode ? 'bg-[#f8fafc] text-gray-700' : ''
+                        }`}
                         placeholder="请输入培训讲师"
                       />
                     </div>
@@ -312,12 +374,14 @@ export default function ExamManagementPage() {
                   <div className="px-5 py-4 border-b border-[#eef1f5] bg-[#fafbfd] flex items-center justify-between">
                     <div className="text-lg font-semibold">考试人员列表</div>
 
-                    <button
-                      type="button"
-                      className="px-4 py-2 rounded-xl border border-[#dbe1ea] text-[#2563eb] hover:bg-[#eff6ff] transition"
-                    >
-                      + 增加人员
-                    </button>
+                    {!isViewMode && (
+                      <button
+                        type="button"
+                        className="px-4 py-2 rounded-xl border border-[#dbe1ea] text-[#2563eb] hover:bg-[#eff6ff] transition"
+                      >
+                        + 增加人员
+                      </button>
+                    )}
                   </div>
 
                   <div className="overflow-auto">
@@ -341,22 +405,32 @@ export default function ExamManagementPage() {
                             <td className="px-5 py-4">{user.name}</td>
 
                             <td className="px-5 py-4">
-                              <select className="w-[180px] h-10 px-3 rounded-lg border border-[#dbe1ea] bg-white outline-none focus:border-[#2563eb]">
-                                <option>
+                              <select
+                                disabled={isViewMode}
+                                defaultValue={user.result || '请选择考核结果'}
+                                className={`w-[180px] h-10 px-3 rounded-lg border border-[#dbe1ea] bg-white outline-none focus:border-[#2563eb] ${
+                                  isViewMode
+                                    ? 'bg-[#f8fafc] text-gray-700'
+                                    : ''
+                                }`}
+                              >
+                                <option value="请选择考核结果">
                                   {user.result || '请选择考核结果'}
                                 </option>
-                                <option>合格</option>
-                                <option>不合格</option>
+                                <option value="合格">合格</option>
+                                <option value="不合格">不合格</option>
                               </select>
                             </td>
 
                             <td className="px-5 py-4">
-                              <button
-                                type="button"
-                                className="text-[#2563eb] hover:text-[#1d4ed8]"
-                              >
-                                删除
-                              </button>
+                              {!isViewMode && (
+                                <button
+                                  type="button"
+                                  className="text-[#2563eb] hover:text-[#1d4ed8]"
+                                >
+                                  删除
+                                </button>
+                              )}
                             </td>
                           </tr>
                         ))}
@@ -520,7 +594,7 @@ export default function ExamManagementPage() {
 
                 <button
                   type="button"
-                  onClick={() => setPage('createExam')}
+                  onClick={openCreateExam}
                   className="ml-auto h-11 px-5 rounded-xl bg-[#2563eb] text-white shadow-sm hover:bg-[#1d4ed8] transition"
                 >
                   + 创建考试
@@ -606,6 +680,16 @@ export default function ExamManagementPage() {
                                 className="hover:text-[#1d4ed8]"
                               >
                                 编辑
+                              </button>
+                            )}
+
+                            {item.type !== '线上考试' && (
+                              <button
+                                type="button"
+                                onClick={() => openViewExam(item)}
+                                className="hover:text-[#1d4ed8]"
+                              >
+                                查看
                               </button>
                             )}
 
